@@ -44,6 +44,13 @@ jobs:
 
       - run: flutter pub get
 
+      - name: Raise compileSdk in BLE plugin
+        run: |
+          f=$(find "${PUB_CACHE:-$HOME/.pub-cache}" -path '*flutter_blue_plus_android-*/android/build.gradle*')
+          sed -i -E 's/compileSdk(Version)?([ =]+)[0-9]+/compileSdk\2 36/' $f
+          grep -H compileSdk $f
+          grep -q 'compileSdk[ =]*36' $f
+
       - run: dart run flutter_launcher_icons
 
       - run: flutter build apk --release
