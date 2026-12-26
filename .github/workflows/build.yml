@@ -1,0 +1,54 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Generate Android platform files
+        run: flutter create --platforms=android --project-name xoss_monitor --org org.studioamateur .
+
+      - name: Add permissions and app name
+        run: |
+          python3 - <<'PY'
+          import re
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          perms = ''.join(f'\n    <uses-permission android:name="android.permission.{x}"/>' for x in [
+              'BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation',
+              'BLUETOOTH_CONNECT',
+              'BLUETOOTH" android:maxSdkVersion="30',
+              'BLUETOOTH_ADMIN" android:maxSdkVersion="30',
+              'ACCESS_FINE_LOCATION" android:maxSdkVersion="30',
+          ])
+          s = re.sub(r'(<manifest[^>]*>)', lambda m: m.group(1) + perms, s, count=1)
+          s = re.sub(r'android:label="[^"]*"', 'android:label="XOSS Monitor"', s, count=1)
+          open(p, 'w').write(s)
+          PY
+
+      - run: flutter pub get
+
+      - run: dart run flutter_launcher_icons
+
+      - run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xoss-monitor-apk
+          path: build/app/outputs/flutter-apk/app-release.apk

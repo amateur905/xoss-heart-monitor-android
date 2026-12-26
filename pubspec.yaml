@@ -1,0 +1,26 @@
+name: xoss_monitor
+description: XOSS Heart Monitor
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_blue_plus: 1.35.5
+  shared_preferences: ^2.3.0
+  path_provider: ^2.1.0
+  share_plus: ^10.1.4
+  wakelock_plus: ^1.2.8
+
+dev_dependencies:
+  flutter_launcher_icons: ^0.14.1
+
+flutter_launcher_icons:
+  android: true
+  image_path: icon.png
+
+flutter:
+  uses-material-design: true
